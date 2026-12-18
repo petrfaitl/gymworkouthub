@@ -1,0 +1,115 @@
+@import "tailwindcss" source(none);
+
+@source "./templates";
+@source "./js";
+
+/* Default (sky) palette. Per-sport palettes override these variables through
+   [data-sport="..."] rules in the generated sports.css (see src/sports.js). */
+:root {
+  --brand-50: #f0f9ff;
+  --brand-100: #e0f2fe;
+  --brand-200: #bae6fd;
+  --brand-300: #7dd3fc;
+  --brand-400: #38bdf8;
+  --brand-500: #0ea5e9;
+  --brand-600: #0284c7;
+  --brand-700: #0369a1;
+  --brand-800: #075985;
+  --brand-900: #0c4a6e;
+  --brand-950: #082f49;
+}
+
+@theme {
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@theme inline {
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes bar-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 -10px 28px 6px var(--brand-400);
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .session-bar[data-finished="true"] {
+      animation: bar-pulse 0.9s ease-in-out 3;
+    }
+  }
+  @media (max-width: 639px) {
+    .resp-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .resp-table table,
+    .resp-table tbody,
+    .resp-table tr,
+    .resp-table td {
+      display: block;
+    }
+    .resp-table tr {
+      padding: 0.75rem 1rem;
+    }
+    .resp-table td {
+      padding: 0.25rem 0;
+    }
+    .resp-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-slate-500);
+    }
+  }
+  @media (max-width: 639px) and (prefers-color-scheme: dark) {
+    .resp-table td::before {
+      color: var(--color-slate-400);
+    }
+  }
+}

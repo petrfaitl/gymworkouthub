@@ -1,0 +1,68 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+
+[[redirects]]
+  from = "/leg-day-circuit.html"
+  to = "/workouts/leg-day-circuit/"
+  status = 301
+
+[[redirects]]
+  from = "/runner-lower-body-workout.html"
+  to = "/workouts/runner-lower-body-workout/"
+  status = 301
+
+[[redirects]]
+  from = "/the_strength_that_shows_up_late.html"
+  to = "/workouts/strength-that-shows-up-late/"
+  status = 301
+
+[[redirects]]
+  from = "/endurance-cyclist-plan.html"
+  to = "/workouts/endurance-cyclist-plan/"
+  status = 301
+
+[[redirects]]
+  from = "/triathlon-gym-plan.html"
+  to = "/workouts/triathlon-gym-plan/"
+  status = 301
+
+[[redirects]]
+  from = "/triathlon-strength-conditioning.html"
+  to = "/workouts/triathlon-strength-conditioning/"
+  status = 301
+
+[[redirects]]
+  from = "/swim-pre-activation.html"
+  to = "/workouts/swim-pre-activation/"
+  status = 301
+
+[[redirects]]
+  from = "/swimmer-gym-teen.html"
+  to = "/workouts/swimmer-gym-teen/"
+  status = 301
+
+[[redirects]]
+  from = "/youth-runner-strength-build-up.html"
+  to = "/workouts/youth-runner-strength-build-up/"
+  status = 301
+
+[[redirects]]
+  from = "/youth-runner-strength-conditioning.html"
+  to = "/workouts/youth-runner-strength-conditioning/"
+  status = 301

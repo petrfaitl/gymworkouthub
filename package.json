@@ -1,0 +1,25 @@
+{
+  "name": "gymworkouthub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first gym and endurance workout plans, built from the Markdown files in workouts/.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i src/styles.css -o dist/assets/styles.css --minify",
+    "build": "npm run build:css && node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "marked": "^18.4.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
