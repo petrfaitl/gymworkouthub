@@ -109,7 +109,7 @@ export function sportsCss() {
 				const vars = SHADES.map(
 					(shade) => `--brand-${shade}:${sport.palette[shade]}`,
 				).join(";");
-				return `html[data-sport="${key}"]{${vars}}`;
+				return `:is(html)[data-sport="${key}"],[data-sport="${key}"]{${vars}}`;
 			})
 			.join("\n") + "\n"
 	);
