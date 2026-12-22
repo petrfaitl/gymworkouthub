@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseWorkout } from './workout-parser.mjs';
@@ -43,7 +43,7 @@ export function loadWorkouts(workoutsDir) {
   });
 }
 
-export function buildSite({ workoutsDir, outDir, css, jsDir = join(projectRoot, 'src', 'js') }) {
+export function buildSite({ workoutsDir, outDir, css, jsDir = join(projectRoot, 'src', 'js'), publicDir = join(projectRoot, 'public'), swSource = join(projectRoot, 'src', 'sw.js') }) {
   const workouts = loadWorkouts(workoutsDir);
 
   rmSync(outDir, { recursive: true, force: true });
@@ -78,7 +78,29 @@ export function buildSite({ workoutsDir, outDir, css, jsDir = join(projectRoot, 
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, html);
   }
-  return { workouts, outputs: outputs.map(([p]) => p), cssName, sportsName, jsHash };
+
+  const publicFiles = existsSync(publicDir) ? readdirSync(publicDir).filter((f) => !f.startsWith('.')).sort() : [];
+  for (const file of publicFiles) copyFileSync(join(publicDir, file), join(outDir, file));
+
+  const urlOf = (path) => (path === 'index.html' ? '/' : `/${path.replace(/index\.html$/, '')}`);
+  const precache = [
+    ...outputs.map(([p]) => urlOf(p)),
+    `/assets/${cssName}`,
+    `/assets/${sportsName}`,
+    ...jsFiles.map((f) => `/assets/js/${jsHash}/${f}`),
+    ...publicFiles.map((f) => `/${f}`),
+  ];
+  const version = hash([
+    ...outputs.map(([, html]) => html),
+    ...precache,
+    ...publicFiles.map((f) => readFileSync(join(publicDir, f), 'base64')),
+  ].join('\n'));
+  const sw = readFileSync(swSource, 'utf8')
+    .replace('__BUILD_VERSION__', () => version)
+    .replace('__PRECACHE__', () => JSON.stringify(precache, null, 2));
+  writeFileSync(join(outDir, 'sw.js'), sw);
+
+  return { workouts, outputs: outputs.map(([p]) => p), cssName, sportsName, jsHash, version, precache };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

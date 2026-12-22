@@ -80,6 +80,24 @@ for (const page of pages) {
   }
 }
 
+// Installable app and offline cache.
+const manifestPath = join(dist, 'manifest.webmanifest');
+if (!existsSync(manifestPath)) {
+  fail('manifest.webmanifest is missing from dist/');
+} else {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  for (const icon of manifest.icons ?? []) {
+    if (!resolvesInDist(icon.src)) fail(`manifest.webmanifest: icon ${icon.src} is missing from dist/`);
+  }
+}
+if (!existsSync(join(dist, 'apple-touch-icon.png'))) fail('apple-touch-icon.png is missing from dist/');
+const swPath = join(dist, 'sw.js');
+if (!existsSync(swPath)) {
+  fail('sw.js is missing from dist/');
+} else if (/__BUILD_VERSION__|__PRECACHE__/.test(readFileSync(swPath, 'utf8'))) {
+  fail('sw.js still has unfilled placeholders');
+}
+
 // Netlify settings and old URL redirects.
 const tomlPath = join(root, 'netlify.toml');
 if (!existsSync(tomlPath)) {

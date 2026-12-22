@@ -135,3 +135,49 @@ describe('buildSite', () => {
     assert.ok(readdirSync(join(out, 'assets', 'js', result.jsHash)).includes('session.js'));
   });
 });
+
+describe('installable app and offline cache', () => {
+  let out;
+  let result;
+  before(() => {
+    const pub = join(root, 'public');
+    mkdirSync(pub);
+    writeFileSync(join(pub, 'manifest.webmanifest'), '{}');
+    writeFileSync(join(pub, 'icon-192.png'), 'png');
+    writeFileSync(join(pub, '.DS_Store'), 'junk');
+    out = join(root, 'dist-pwa');
+    result = buildSite({ workoutsDir: dir, outDir: out, css: 'body{}', publicDir: pub });
+  });
+
+  it('copies public files into dist and skips hidden files', () => {
+    assert.ok(existsSync(join(out, 'manifest.webmanifest')));
+    assert.ok(existsSync(join(out, 'icon-192.png')));
+    assert.ok(!existsSync(join(out, '.DS_Store')));
+  });
+
+  it('links the manifest, apple icon and service worker on every page', () => {
+    for (const p of result.outputs) {
+      const html = readFileSync(join(out, p), 'utf8');
+      assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/, p);
+      assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/, p);
+      assert.match(html, /navigator\.serviceWorker\.register\('\/sw\.js'\)/, p);
+    }
+  });
+
+  it('writes a service worker that precaches every page, asset and public file', () => {
+    const sw = readFileSync(join(out, 'sw.js'), 'utf8');
+    assert.doesNotMatch(sw, /__BUILD_VERSION__|__PRECACHE__/);
+    assert.ok(sw.includes(`const VERSION = '${result.version}'`));
+    assert.ok(result.precache.includes('/'));
+    assert.ok(result.precache.includes('/404.html'));
+    assert.ok(result.precache.includes('/workouts/alpha-plan/'));
+    assert.ok(result.precache.includes(`/assets/${result.cssName}`));
+    assert.ok(result.precache.includes('/manifest.webmanifest'));
+    assert.ok(!result.precache.includes('/.DS_Store'));
+  });
+
+  it('changes the service worker version when the content changes', () => {
+    const other = buildSite({ workoutsDir: dir, outDir: join(root, 'dist-pwa-2'), css: 'body{color:red}', publicDir: join(root, 'public') });
+    assert.notEqual(other.version, result.version);
+  });
+});

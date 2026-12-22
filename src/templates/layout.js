@@ -13,9 +13,16 @@ export function layout({ title, description, body, assets, scripts = [], bodyAtt
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="${esc(description)}">
+    <meta name="theme-color" content="#0369a1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Workouts">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <title>${esc(title)}</title>
     <link rel="stylesheet" href="${assets.sportsCss}">
     <link rel="stylesheet" href="${assets.css}">
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
     ${scriptTags}
   </head>
   <body class="min-h-dvh bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"${bodyAttrs ? ' ' + bodyAttrs : ''}>
